@@ -13,21 +13,6 @@
   </form>
 </header>
 <div class="layout">
-  <aside class="chat">
-    <h2>Ask</h2>
-    <p class="note">{{ chat_note }}</p>
-    {% if messages %}
-      <ul class="notes">
-        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
-      </ul>
-    {% endif %}
-    <form method="post" action="{% url 'chat' %}">
-      {% csrf_token %}
-      <label for="message">Question</label>
-      <textarea id="message" name="message" rows="4" placeholder="Ask about a metric on this page"></textarea>
-      <button type="submit">Send</button>
-    </form>
-  </aside>
   <main>
     <section class="checks" aria-label="Data quality">
       <h2>Data quality</h2>
@@ -147,6 +132,21 @@
       </form>
     </section>
   </main>
+  <aside class="chat">
+    <h2>Ask</h2>
+    <p class="note">{{ chat_note }}</p>
+    {% if messages %}
+      <ul class="notes">
+        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'chat' %}">
+      {% csrf_token %}
+      <label for="message">Question</label>
+      <textarea id="message" name="message" rows="4" placeholder="Ask about a metric on this page"></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </aside>
 </div>
 {{ charts|json_script:"chart-data" }}
 {% endblock %}
