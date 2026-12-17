@@ -40,7 +40,7 @@ h2 { font-size: 1.2rem; }
   text-transform: uppercase;
 }
 
-.topbar, .layout, .login-shell { width: min(1120px, calc(100% - 2rem)); margin: 0 auto; }
+.topbar, .layout, .login-shell { width: min(1280px, calc(100% - 2rem)); margin: 0 auto; }
 
 .topbar {
   display: flex;
@@ -52,10 +52,13 @@ h2 { font-size: 1.2rem; }
 
 .layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 1.25rem;
+  align-items: start;
   padding-bottom: 3rem;
 }
+
+.chat { position: sticky; top: 1rem; }
 
 .chat, .card, .checks, .editor, .login-card {
   background: var(--card);
@@ -70,12 +73,21 @@ h2 { font-size: 1.2rem; }
 .note, .lede, .checks span, .inspector p { color: var(--muted); }
 
 .checks ul, .notes, .user-list { list-style: none; padding: 0; margin: 0; }
+.checks ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }
 .checks li { display: flex; flex-direction: column; padding: 0.45rem 0; border-top: 1px solid var(--line); }
 .checks li.pass strong { color: var(--ok); }
 .checks li.fail strong { color: var(--danger); }
 
-.widgets { display: grid; gap: 1rem; margin: 1rem 0; }
-.card { padding: 1rem 1.1rem 1.15rem; }
+.widgets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.widgets > .card { flex: 1 1 320px; }
+.widget-driver, .widget-table, .widget-line { flex-basis: 100%; }
+.card { padding: 1rem 1.1rem 1.15rem; min-width: 0; }
+.card canvas { width: 100% !important; height: 220px !important; }
 .card header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
 
 .kpi {
@@ -132,7 +144,8 @@ button.ghost { background: transparent; color: var(--ink); border: 1px solid var
 .user-list { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
 .user-list code { background: #f7f1e6; padding: 0.15rem 0.4rem; border-radius: 6px; }
 
-@media (max-width: 800px) {
-  .layout, .topbar { display: block; }
-  .chat { margin-bottom: 1rem; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .topbar { display: block; }
+  .chat { position: static; margin-top: 1rem; }
 }

@@ -18,8 +18,19 @@
         }]
       },
       options: {
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: { legend: { display: false } },
-        scales: { y: { beginAtZero: true } }
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function (value) {
+                return spec.percent ? value + "%" : value;
+              }
+            }
+          }
+        }
       }
     });
   });

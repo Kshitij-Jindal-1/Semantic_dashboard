@@ -160,6 +160,7 @@ def chart_specs(rendered: list[dict], widgets: list[dict]) -> list[dict]:
                 "canvas": f"chart-{widget['id']}",
                 "type": widget["type"],
                 "title": widget["title"],
+                "percent": percent,
                 "labels": [row["label"] for row in item["chart_rows"]],
                 "values": [
                     None if row["raw"] is None else (row["raw"] * 100 if percent else row["raw"])
