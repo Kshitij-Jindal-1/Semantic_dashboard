@@ -28,4 +28,4 @@ The sentence is a template. It says "contributed" and does not say "caused." Sma
 
 Saved specs store the question, not the rows and not the user's region. Every load compiles and runs the spec again. A widget that the role cannot see renders the refusal, not a number. Patches are validated before they replace the spec. The previous spec is kept for undo.
 
-The chat box does not call a model. Plain-English questions, the scored question set, and a hosted demo are a later phase. The driver cards already answer "why did it change?" with warehouse numbers and no API key.
+The chat agent calls the same compiler. Offline, a script chooses the tool and the reply copies the tool result, so a few set questions work with no key. If `LLM_API_KEY` is set, that script is replaced by a live model at `LLM_BASE_URL` (OpenAI-compatible). The key is a header, not part of the prompt. Either way the reply is rejected when it contains a number the tools did not return. A hosted demo is still later.

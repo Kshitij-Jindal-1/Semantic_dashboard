@@ -21,7 +21,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["config*", "dashboards*", "data*", "semantic*", "analysis*"]
+include = ["agent*", "config*", "dashboards*", "data*", "semantic*", "analysis*"]
 
 [tool.setuptools.package-data]
 semantic = ["*.yaml"]

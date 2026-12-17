@@ -71,6 +71,10 @@ h2 { font-size: 1.2rem; }
 .chat h2, .checks h2, .editor h2 { margin-bottom: 0.6rem; }
 
 .note, .lede, .checks span, .inspector p { color: var(--muted); }
+.reply { margin: 0.6rem 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.chips form { margin: 0; }
+.chips button { font-size: 0.78rem; text-align: left; }
 
 .checks ul, .notes, .user-list { list-style: none; padding: 0; margin: 0; }
 .checks ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }

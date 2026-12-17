@@ -25,6 +25,8 @@ Open http://127.0.0.1:8010 and sign in as one of:
 
 The demo password is `demo-pass-2026`. Override it with the `DEMO_PASSWORD` environment variable before `seed_demo`.
 
+The chat answers a few set questions with no key. The suggestions on the page are those questions. To use a live model later, set `LLM_API_KEY` before `runserver`. `LLM_BASE_URL` defaults to `https://api.openai.com/v1` and `LLM_MODEL` defaults to `gpt-4.1-mini`. The endpoint must accept OpenAI chat-completions tool calls. Clear the key to go back to offline answers.
+
 ## Tests
 
 ```powershell
@@ -33,4 +35,4 @@ The demo password is `demo-pass-2026`. Override it with the `DEMO_PASSWORD` envi
 
 ## What is not in this version
 
-There is no live language model, no scored question set, and no hosted deployment. The chat box says so. Those are a later phase.
+There is no scored 40-question run against a live model, and no hosted deployment. The offline chat is the default.

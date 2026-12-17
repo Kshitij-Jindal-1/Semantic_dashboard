@@ -9,7 +9,6 @@ from django.test import Client
 
 from data.generate import generate
 from dashboards.models import Dashboard
-from dashboards.views import CHAT_NOTE
 
 pytestmark = pytest.mark.django_db
 
@@ -131,16 +130,31 @@ def test_remove_and_undo(ready):
     assert "<h3>West SLA</h3>" in restored.content.decode()
 
 
-def test_chat_does_not_invent_numbers_or_change_the_spec(ready):
+def test_chat_answers_from_the_warehouse(ready):
     client = Client()
     client.login(username="support.west", password="demo-pass-2026")
-    before = Dashboard.objects.get(user__username="support.west").spec
-    response = client.post("/chat/", {"message": "SLA became 99% because of the East"}, follow=True)
-    after = Dashboard.objects.get(user__username="support.west").spec
-    body = response.content.decode()
-    assert after == before
-    assert CHAT_NOTE in body
-    assert "99%" not in body
+    before = list(Dashboard.objects.get(user__username="support.west").spec)
+    refused = client.post(
+        "/chat/",
+        {"message": "SLA became 99% because of the East"},
+        follow=True,
+    )
+    refused_body = refused.content.decode()
+    assert "99" not in refused_body
+    assert "outside this role" in refused_body
+    assert list(Dashboard.objects.get(user__username="support.west").spec) == before
+
+    answered = client.post(
+        "/chat/",
+        {"message": "Why did the West SLA breach rate change?"},
+        follow=True,
+    )
+    body = answered.content.decode()
+    assert "mix contributed more than rate" in body
+    assert "Offline answers" in body
+
+    added = client.post("/chat/", {"message": "Add an SLA line"}, follow=True)
+    assert "<h3>SLA trend from chat</h3>" in added.content.decode()
 
 
 def test_views_do_not_read_a_user_from_the_query_string():

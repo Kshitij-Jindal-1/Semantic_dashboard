@@ -135,11 +135,27 @@
   <aside class="chat">
     <h2>Ask</h2>
     <p class="note">{{ chat_note }}</p>
-    {% if messages %}
-      <ul class="notes">
-        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
-      </ul>
+    {% if chat_reply %}<p class="reply">{{ chat_reply }}</p>{% endif %}
+    {% if chat_options %}
+      <div class="chips">
+        {% for option in chat_options %}
+          <form method="post" action="{% url 'chat' %}">
+            {% csrf_token %}
+            <input type="hidden" name="message" value="{{ option }}">
+            <button type="submit" class="ghost">{{ option }}</button>
+          </form>
+        {% endfor %}
+      </div>
     {% endif %}
+    <div class="chips">
+      {% for prompt in suggestions %}
+        <form method="post" action="{% url 'chat' %}">
+          {% csrf_token %}
+          <input type="hidden" name="message" value="{{ prompt }}">
+          <button type="submit" class="ghost">{{ prompt }}</button>
+        </form>
+      {% endfor %}
+    </div>
     <form method="post" action="{% url 'chat' %}">
       {% csrf_token %}
       <label for="message">Question</label>

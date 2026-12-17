@@ -1,12 +1,13 @@
 """Session pages. The signed-in user is the only identity the compiler sees."""
 
-from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
+from agent.fake import suggestions
+from agent.loop import answer, mode_label
 from data.checks import run_checks
 from data.generate import generate
 from semantic.access import USERS
@@ -20,12 +21,6 @@ from dashboards.services import (
     render_dashboard,
     undo as undo_spec,
     warehouse_path,
-)
-
-CHAT_NOTE = (
-    "Plain-English questions come in a later phase. "
-    "Use a driver card to see why a metric moved. "
-    "Every number on this page is computed from the warehouse."
 )
 
 
@@ -91,7 +86,20 @@ def undo(request: HttpRequest) -> HttpResponse:
 @login_required
 @require_POST
 def chat(request: HttpRequest) -> HttpResponse:
-    messages.info(request, CHAT_NOTE)
+    message = request.POST.get("message", "").strip()
+    principal = USERS[request.user.username]
+    dashboard = _dashboard(request)
+    path = warehouse_path()
+    if not path.exists():
+        generate(path)
+
+    def apply_edit(payload: dict) -> None:
+        apply_patch(dashboard, principal, payload)
+
+    if message:
+        result = answer(message, principal, path, apply_edit)
+        request.session["chat_reply"] = result.text
+        request.session["chat_options"] = result.options
     return redirect("home")
 
 
@@ -117,7 +125,10 @@ def _context(request: HttpRequest) -> dict:
         "widgets": rendered,
         "charts": chart_specs(rendered, dashboard.spec),
         "catalog": catalog_for(principal),
-        "chat_note": CHAT_NOTE,
+        "chat_note": mode_label(),
+        "chat_reply": request.session.get("chat_reply", ""),
+        "chat_options": request.session.get("chat_options", []),
+        "suggestions": suggestions(principal),
         "form_error": "",
     }
 
