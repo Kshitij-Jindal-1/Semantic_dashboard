@@ -1,0 +1,77 @@
+today: "2026-12-01"
+min_month: "2024-12"
+max_month: "2026-11"
+dimensions:
+  month:
+    label: Month
+    kind: time
+  region:
+    label: Region
+    kind: attribute
+    values: [North, South, East, West]
+  segment:
+    label: Segment
+    kind: attribute
+    values: [startup, mid_market, enterprise]
+  plan:
+    label: Plan
+    kind: attribute
+    values: [starter, growth, scale]
+  priority:
+    label: Priority
+    kind: attribute
+    values: [low, normal, high, urgent]
+  category:
+    label: Category
+    kind: attribute
+    values: [billing, access, performance, how_to]
+metrics:
+  ticket_volume:
+    label: Ticket volume
+    kind: count
+    fact: tickets
+    driver: total
+    definition: Count of tickets opened in the month.
+    dimensions: [month, region, segment, plan, priority, category]
+  avg_resolution_hours:
+    label: Average resolution hours
+    kind: mean
+    fact: tickets
+    driver: rate
+    definition: Mean hours from open to resolve for tickets resolved in the month. Unresolved tickets are excluded.
+    dimensions: [month, region, segment, plan, priority, category]
+  sla_breach_rate:
+    label: SLA breach rate
+    kind: ratio
+    fact: tickets
+    driver: rate
+    definition: Share of tickets opened in the month, with a deadline before the fixed as-of date, that were still open or resolved after the deadline.
+    dimensions: [month, region, segment, plan, priority, category]
+  csat:
+    label: CSAT
+    kind: ratio
+    fact: surveys
+    driver: rate
+    definition: Share of non-null CSAT scores that are 4 or 5.
+    dimensions: [month, region, segment, plan]
+  nps:
+    label: NPS
+    kind: ratio
+    fact: surveys
+    driver: rate
+    definition: Share of non-null NPS responses scoring 9 to 10, minus the share scoring 0 to 6.
+    dimensions: [month, region, segment, plan]
+  mrr:
+    label: MRR
+    kind: sum
+    fact: subscriptions
+    driver: total
+    definition: Sum of monthly recurring revenue in the month.
+    dimensions: [month, region, segment, plan]
+  churn_rate:
+    label: Churn rate
+    kind: ratio
+    fact: customers
+    driver: rate
+    definition: Customers lost in the period divided by customers active at the start of the period.
+    dimensions: [month, region, segment, plan]
