@@ -1,0 +1,156 @@
+{% extends "dashboards/base.html" %}
+{% load static %}
+{% block title %}{{ dashboard.title }}{% endblock %}
+{% block body %}
+<header class="topbar">
+  <div>
+    <p class="eyebrow">{{ principal.role }}{% if principal.region %} · {{ principal.region }}{% else %} · all regions{% endif %}</p>
+    <h1>{{ dashboard.title }}</h1>
+  </div>
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="ghost">Sign out {{ request.user.username }}</button>
+  </form>
+</header>
+<div class="layout">
+  <aside class="chat">
+    <h2>Ask</h2>
+    <p class="note">{{ chat_note }}</p>
+    {% if messages %}
+      <ul class="notes">
+        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    <form method="post" action="{% url 'chat' %}">
+      {% csrf_token %}
+      <label for="message">Question</label>
+      <textarea id="message" name="message" rows="4" placeholder="Ask about a metric on this page"></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+  <main>
+    <section class="checks" aria-label="Data quality">
+      <h2>Data quality</h2>
+      <ul>
+        {% for check in checks %}
+          <li class="{% if check.passed %}pass{% else %}fail{% endif %}">
+            <strong>{{ check.name }}</strong>
+            <span>{{ check.detail }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% if form_error %}<p class="error">{{ form_error }}</p>{% endif %}
+    <section class="widgets">
+      {% for item in widgets %}
+        <article class="card widget-{{ item.type }}">
+          <header>
+            <h3>{{ item.title }}</h3>
+            <form method="post" action="{% url 'patch' %}">
+              {% csrf_token %}
+              <input type="hidden" name="op" value="remove">
+              <input type="hidden" name="widget_id" value="{{ item.id }}">
+              <button type="submit" class="ghost">Remove</button>
+            </form>
+          </header>
+          {% if not item.ok %}
+            <p class="error">{{ item.error }}</p>
+          {% else %}
+            {% if item.type == "kpi" %}
+              <p class="kpi" data-metric="{{ item.metric }}">{{ item.kpi }}</p>
+            {% elif item.type == "line" or item.type == "bar" %}
+              <canvas id="chart-{{ item.id }}" height="180"></canvas>
+            {% endif %}
+            {% if item.type == "driver" %}
+              <p class="sentence">{{ item.sentence }}</p>
+              {% if item.effects %}
+                <table>
+                  <thead>
+                    <tr><th>{{ item.breakdown_label }}</th><th>Rate effect</th><th>Mix effect</th><th>Contribution</th></tr>
+                  </thead>
+                  <tbody>
+                    {% for effect in item.effects %}
+                      <tr>
+                        <td>{{ effect.name }}{% if effect.small %} <em>small</em>{% endif %}</td>
+                        <td>{{ effect.rate_effect }}</td>
+                        <td>{{ effect.mix_effect }}</td>
+                        <td>{{ effect.contribution }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              {% endif %}
+            {% endif %}
+            {% if item.rows and item.type != "driver" and item.type != "kpi" %}
+              <table>
+                <thead>
+                  <tr>{% for header in item.headers %}<th>{{ header }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                  {% for row in item.rows %}
+                    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% endif %}
+            <details class="inspector" data-access="{{ item.access_sql }}">
+              <summary>Definition and SQL</summary>
+              <p>{{ item.definition }}</p>
+              <p>Access predicate: <code>{{ item.access_sql }}</code></p>
+              <p>Parameters</p>
+              <pre class="params">{{ item.params_text }}</pre>
+              <pre class="sql">{{ item.sql }}</pre>
+            </details>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </section>
+    <section class="editor">
+      <h2>Edit the dashboard</h2>
+      <form method="post" action="{% url 'patch' %}" class="edit-form">
+        {% csrf_token %}
+        <label>Edit
+          <select name="op">
+            <option value="add">Add widget</option>
+            <option value="update">Update widget</option>
+            <option value="set_title">Rename dashboard</option>
+          </select>
+        </label>
+        <label>Dashboard title <input name="dashboard_title" value="{{ dashboard.title }}"></label>
+        <label>Widget id <input name="widget_id" placeholder="west-sla"></label>
+        <label>Widget title <input name="title" placeholder="Title"></label>
+        <label>Type
+          <select name="type">
+            <option value="kpi">kpi</option>
+            <option value="line">line</option>
+            <option value="bar">bar</option>
+            <option value="table">table</option>
+            <option value="driver">driver</option>
+          </select>
+        </label>
+        <label>Metric
+          <select name="metric">
+            {% for item in catalog %}<option value="{{ item.name }}">{{ item.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Dimensions <input name="dimensions" placeholder="month"></label>
+        <label>From <input name="from" value="2026-08"></label>
+        <label>To <input name="to" value="2026-10"></label>
+        <label>Breakdown <input name="breakdown_dimension" placeholder="priority"></label>
+        <label>Period A <input name="period_a" placeholder="2026-08"></label>
+        <label>Period B <input name="period_b" placeholder="2026-10"></label>
+        <button type="submit">Save</button>
+      </form>
+      <form method="post" action="{% url 'undo' %}">
+        {% csrf_token %}
+        <button type="submit" class="ghost">Undo</button>
+      </form>
+    </section>
+  </main>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'dashboards/chart.umd.min.js' %}"></script>
+<script src="{% static 'dashboards/app.js' %}"></script>
+{% endblock %}
